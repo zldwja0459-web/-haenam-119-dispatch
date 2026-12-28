@@ -46,3 +46,8 @@ export function appendPeople(id,source,vehicle,shift,names){
  for(const s of shift==='both'?['day','night']:[shift])v[s]=[...new Set([...v[s],...add])];
  return validateDraft(id,u);
 }
+
+// Compare validated drafts against the loaded snapshot; never write untouched departments.
+export function changedUnits(base,drafts){
+ return drafts.filter(([id,unit])=>JSON.stringify(validateDraft(id,base.get(id)||blankUnit(id)))!==JSON.stringify(validateDraft(id,unit)));
+}

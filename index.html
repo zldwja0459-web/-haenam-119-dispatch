@@ -43,11 +43,20 @@
     <button id="quickAdd" type="button">근무자 추가 등록</button>
     <div id="quickStatus" class="notice" role="status"></div>
   </div>
-  <h3>차량별 근무자 전체 수정</h3><p class="smalltext">주·야간 이름은 한 줄에 한 명씩 또는 쉼표로 입력합니다.</p>
-  <div id="vehicleEditor"></div><button id="addVehicle" type="button" class="secondary">+ 차량 추가</button>
+  <h3>차량별 편성표 직접 수정</h3><p class="smalltext">표에서 이름을 직접 수정하거나 + 이름 / × 버튼으로 추가·삭제하세요. 공유 저장을 누르면 반영됩니다.</p>
+  <div class="tablewrap"><table class="roster-table edit-roster"><thead><tr><th>차량명</th><th>주간 근무자</th><th>야간 근무자</th></tr></thead><tbody id="vehicleEditor"></tbody></table></div><button id="addVehicle" type="button" class="secondary">+ 차량 추가</button>
   <details open class="counts"><summary>인원·차량 집계 (선택 입력)</summary><p class="smalltext">모르는 값은 비워 두세요. 이름이 중복 배치될 수 있어 자동 인원 계산은 하지 않습니다.</p><div id="countEditor" class="edit-grid counts-grid"></div></details>
   <div class="actions sticky-actions"><button id="saveUnit" type="submit">공유 저장</button><button id="reloadUnit" type="button" class="secondary">최신 내용 다시 불러오기</button></div>
   <div id="saveStatus" class="notice" role="status"></div>
+</form>
+<form id="bulkForm" class="panel" hidden>
+  <div class="edit-heading"><div><h2>전체 부서 편성 등록·수정</h2><p id="bulkMeta"></p></div><span class="edit-chip">7개 부서</span></div>
+  <label>당번 / 본부 팀<input id="bulkTeams" maxlength="100" placeholder="예: 당번 1팀 · 본부 3팀"></label>
+  <label class="drop compact">전체 부서 엑셀 가져오기<input id="bulkXlsx" type="file" accept=".xlsx"></label>
+  <p>변경한 부서만 저장합니다. 다른 부서의 기존 자료는 유지됩니다.</p>
+  <div id="bulkSections"></div>
+  <div class="actions sticky-actions"><button id="bulkSave" type="submit">전체 부서 일괄 공유 저장</button><button id="bulkReload" type="button" class="secondary">최신 내용 다시 불러오기</button></div>
+  <div id="bulkStatus" class="notice" role="status" aria-live="polite"></div>
 </form>
 </section>
 <section id="adminView" hidden>
