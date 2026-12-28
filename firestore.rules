@@ -49,9 +49,29 @@ service cloud.firestore {
         && request.resource.data.role == 'pending'
         && request.resource.data.requestedAt == request.time;
       allow update: if admin() && uid != request.auth.uid && resource.data.role != 'admin'
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role'])
-        && request.resource.data.role in ['reader','disabled','pending'];
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role','auditId'])
+        && request.resource.data.role in ['reader','disabled','pending']
+        && request.resource.data.role != resource.data.role
+        && request.resource.data.auditId is string
+        && !exists(/databases/$(database)/documents/memberAudit/$(request.resource.data.auditId))
+        && getAfter(/databases/$(database)/documents/memberAudit/$(request.resource.data.auditId)).data.targetUid == uid
+        && getAfter(/databases/$(database)/documents/memberAudit/$(request.resource.data.auditId)).data.from == resource.data.role
+        && getAfter(/databases/$(database)/documents/memberAudit/$(request.resource.data.auditId)).data.to == request.resource.data.role;
       allow delete: if false;
+    }
+    match /memberAudit/{id} {
+      allow read: if admin();
+      allow create: if admin()
+        && request.resource.data.keys().hasOnly(['targetUid','from','to','actorUid','at'])
+        && request.resource.data.keys().hasAll(['targetUid','from','to','actorUid','at'])
+        && request.resource.data.actorUid == request.auth.uid
+        && request.resource.data.at == request.time
+        && request.resource.data.targetUid is string
+        && get(/databases/$(database)/documents/members/$(request.resource.data.targetUid)).data.role == request.resource.data.from
+        && getAfter(/databases/$(database)/documents/members/$(request.resource.data.targetUid)).data.role == request.resource.data.to
+        && request.resource.data.from != request.resource.data.to
+        && getAfter(/databases/$(database)/documents/members/$(request.resource.data.targetUid)).data.auditId == id;
+      allow update, delete: if false;
     }
     match /rosters/{date} {
       allow read: if approved();
