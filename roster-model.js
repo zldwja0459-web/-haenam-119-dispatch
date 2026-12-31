@@ -8,6 +8,7 @@ export function validDate(date){return /^20\d{2}-\d{2}-\d{2}$/.test(date)&&!Numb
 export function blankUnit(id){const name=DEPTS.find(x=>x[0]===id)?.[1];if(!name)throw Error('올바른 부서를 선택하세요.');return {name,...Object.fromEntries(COUNTS.map(([k])=>[k,null])),vehicles:[]};}
 export function normalizedUnit(id,data){const out=blankUnit(id);for(const [k] of COUNTS){const v=data?.[k];out[k]=typeof v==='number'&&Number.isInteger(v)&&v>=0&&v<=999?v:null;}
  out.vehicles=(Array.isArray(data?.vehicles)?data.vehicles:[]).slice(0,80).map(v=>({name:String(v?.name||'').trim().slice(0,100),day:(Array.isArray(v?.day)?v.day:[]).slice(0,50).map(x=>String(x).trim().slice(0,100)).filter(Boolean),night:(Array.isArray(v?.night)?v.night:[]).slice(0,50).map(x=>String(x).trim().slice(0,100)).filter(Boolean)})).filter(v=>v.name);
+ for(const k of ['absenceDay','absenceNight'])if(Array.isArray(data?.[k]))out[k]=data[k].filter(x=>typeof x==='string').slice(0,999).map(x=>x.slice(0,100));
  return out;}
 export function unitFromLegacy(id,parent){const label=DEPTS.find(x=>x[0]===id)?.[1];return parent?.payload?.units?.find(x=>x.name===label)||null;}
 export function composeRoster(date,parent,records){
@@ -19,7 +20,7 @@ export function composeRoster(date,parent,records){
  for(const [key,field] of Object.entries(metrics)){const known=registered.map(u=>u[field]).filter(n=>typeof n==='number');totals[key]=known.length?known.reduce((a,b)=>a+b,0):null;coverage[key]=known.length;}
  // A legacy sheet's original whole-station aggregates are valid only until a unit is edited.
  const useLegacy=legacy&&records.size===0;
- return {date,teams:parent.teams||legacy?.teams||'',units,registeredCount:registered.length,summary:useLegacy?legacy.summary:totals,coverage:useLegacy?null:coverage,absence:useLegacy?legacy.absence||[]:[],duty:legacy?.duty||[],command:legacy?.command||[],commandTitle:legacy?.commandTitle||'',legacyContext:Boolean(legacy)};
+ return {date,teams:parent.teams||legacy?.teams||'',units,registeredCount:registered.length,summary:useLegacy?legacy.summary:totals,coverage:useLegacy?null:coverage,absence:useLegacy?legacy.absence||[]:[],duty:parent.duty||legacy?.duty||[],command:legacy?.command||[],commandTitle:legacy?.commandTitle||'',legacyContext:Boolean(legacy)};
 }
 export function cleanNames(text){const names=String(text||'').split(/[\n,，]+/).map(x=>x.trim()).filter(Boolean);return [...new Set(names)];}
 export function validateDraft(id,input){
@@ -35,6 +36,7 @@ export function validateDraft(id,input){
   if(day.length>50||night.length>50||[...day,...night].some(x=>x.length>100))throw Error('차량별 근무자 이름은 각 주·야간 최대 50명, 100자 이내로 입력하세요.');
   unit.vehicles.push({name,day,night});
  }
+ for(const [key,count] of [['absenceDay','absentDay'],['absenceNight','absentNight']]){if(input[key]===undefined)continue;const rows=Array.isArray(input[key])?input[key]:String(input[key]).split(/\n/);const names=[...new Set(rows.map(x=>String(x).trim()).filter(Boolean))];if(names.length>999||names.some(x=>x.length>100))throw Error('사고자 명단은 한 줄 100자, 최대 999명입니다.');unit[key]=names;if(unit[count]===null&&names.length)unit[count]=names.length;}
  return unit;
 }
 export function assertVersion(expected,actual){if(expected!==actual){const e=new Error('다른 대원이 이 부서를 먼저 수정했습니다. 최신 편성을 다시 불러온 뒤 수정해 주세요.');e.code='conflict';throw e;}}

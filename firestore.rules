@@ -22,11 +22,13 @@ service cloud.firestore {
       return u is map
         && departmentName(id) != ''
         && u.keys().hasAll(['name','total','workDay','workNight','vehicleTotal','ready','broken','wildfire','other','absentDay','absentNight','offDay','offNight','vehicles'])
-        && u.keys().hasOnly(['name','total','workDay','workNight','vehicleTotal','ready','broken','wildfire','other','absentDay','absentNight','offDay','offNight','vehicles'])
+        && u.keys().hasOnly(['name','total','workDay','workNight','vehicleTotal','ready','broken','wildfire','other','absentDay','absentNight','offDay','offNight','vehicles','absenceDay','absenceNight'])
         && u.name == departmentName(id)
         && validCount(u.total) && validCount(u.workDay) && validCount(u.workNight) && validCount(u.vehicleTotal)
         && validCount(u.ready) && validCount(u.broken) && validCount(u.wildfire) && validCount(u.other)
         && validCount(u.absentDay) && validCount(u.absentNight) && validCount(u.offDay) && validCount(u.offNight)
+        && (!('absenceDay' in u) || (u.absenceDay is list && u.absenceDay.size() <= 999 && (u.absenceDay.size() == 0 || u.absentDay == u.absenceDay.size())))
+        && (!('absenceNight' in u) || (u.absenceNight is list && u.absenceNight.size() <= 999 && (u.absenceNight.size() == 0 || u.absentNight == u.absenceNight.size())))
         && u.vehicles is list && u.vehicles.size() <= 80;
     }
     function validUnitWrite(date, id) {
@@ -73,18 +75,21 @@ service cloud.firestore {
         && getAfter(/databases/$(database)/documents/members/$(request.resource.data.targetUid)).data.auditId == id;
       allow update, delete: if false;
     }
+    function validDuty(d) { return !('duty' in d) || (d.duty is list && d.duty.size() == 2 && d.duty[0] is string && d.duty[0].size() <= 200 && d.duty[1] is string && d.duty[1].size() <= 200); }
     match /rosters/{date} {
       allow read: if approved();
       // 첫 부서 등록자가 날짜 및 당번·본부 정보를 생성합니다.
       allow create: if approved() && validDate(date)
         && request.resource.data.keys().hasAll(['date','teams','schemaVersion','updatedAt','updatedBy'])
-        && request.resource.data.keys().hasOnly(['date','teams','schemaVersion','updatedAt','updatedBy'])
+        && request.resource.data.keys().hasOnly(['date','teams','schemaVersion','updatedAt','updatedBy','duty'])
+        && validDuty(request.resource.data)
         && request.resource.data.date == date && request.resource.data.schemaVersion == 2
         && teamText(request.resource.data.teams)
         && request.resource.data.updatedAt == request.time && request.resource.data.updatedBy == request.auth.uid;
       // v1 전체 편성 payload를 대원이 덮어쓰는 것은 금지하고 팀 표시만 수정 허용.
       allow update: if approved() && validDate(date)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['teams','updatedAt','updatedBy'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['teams','updatedAt','updatedBy','duty'])
+        && validDuty(request.resource.data)
         && request.resource.data.date == date && teamText(request.resource.data.teams)
         && request.resource.data.updatedAt == request.time && request.resource.data.updatedBy == request.auth.uid;
       allow delete: if false;
