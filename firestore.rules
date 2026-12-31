@@ -81,15 +81,17 @@ service cloud.firestore {
       // 첫 부서 등록자가 날짜 및 당번·본부 정보를 생성합니다.
       allow create: if approved() && validDate(date)
         && request.resource.data.keys().hasAll(['date','teams','schemaVersion','updatedAt','updatedBy'])
-        && request.resource.data.keys().hasOnly(['date','teams','schemaVersion','updatedAt','updatedBy','duty'])
+        && request.resource.data.keys().hasOnly(['date','teams','schemaVersion','updatedAt','updatedBy','duty','commandText'])
         && validDuty(request.resource.data)
+        && (!('commandText' in request.resource.data) || (request.resource.data.commandText is string && request.resource.data.commandText.size() <= 20000))
         && request.resource.data.date == date && request.resource.data.schemaVersion == 2
         && teamText(request.resource.data.teams)
         && request.resource.data.updatedAt == request.time && request.resource.data.updatedBy == request.auth.uid;
       // v1 전체 편성 payload를 대원이 덮어쓰는 것은 금지하고 팀 표시만 수정 허용.
       allow update: if approved() && validDate(date)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['teams','updatedAt','updatedBy','duty'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['teams','updatedAt','updatedBy','duty','commandText'])
         && validDuty(request.resource.data)
+        && (!('commandText' in request.resource.data) || (request.resource.data.commandText is string && request.resource.data.commandText.size() <= 20000))
         && request.resource.data.date == date && teamText(request.resource.data.teams)
         && request.resource.data.updatedAt == request.time && request.resource.data.updatedBy == request.auth.uid;
       allow delete: if false;

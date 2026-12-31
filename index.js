@@ -1,0 +1,11 @@
+const {onRequest}=require('firebase-functions/v2/https');
+const {defineSecret}=require('firebase-functions/params');
+const key=defineSecret('KMA_SERVICE_KEY');
+let cache=null,stamp=0,pending=null;
+const kst=()=>new Date(Date.now()+9*3600000);
+const date=d=>d.toISOString().slice(0,10).replace(/-/g,'');
+const hh=d=>String(d.getUTCHours()).padStart(2,'0')+'00';
+async function query(kind,d,time){const u=new URL('https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/'+kind);for(const [k,v] of Object.entries({serviceKey:key.value(),pageNo:1,numOfRows:1000,dataType:'JSON',base_date:date(d),base_time:time,nx:54,ny:61}))u.searchParams.set(k,v);const r=await fetch(u,{signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error('KMA HTTP');const j=await r.json();if(j.response?.header?.resultCode!=='00')throw Error('KMA response');return j.response.body.items.item;}
+const num=v=>v==null||v===''||!Number.isFinite(Number(v))?null:Number(v);
+async function load(){const now=kst(),obs=new Date(now-45*60000);const cycle=new Date(now-15*60000);while(![2,5,8,11,14,17,20,23].includes(cycle.getUTCHours()))cycle.setUTCHours(cycle.getUTCHours()-1);const [o,f]=await Promise.all([query('getUltraSrtNcst',obs,hh(obs)),query('getVilageFcst',cycle,hh(cycle))]);const get=(rows,k)=>rows.find(x=>x.category===k)?.obsrValue;const today=f.filter(x=>x.fcstDate===date(now));const next=f.filter(x=>x.fcstDate+x.fcstTime>=date(now)+hh(now));const fc=(rows,k)=>num(rows.find(x=>x.category===k)?.fcstValue);const deg=num(get(o,'VEC'));return {temp:num(get(o,'T1H')),wind:num(get(o,'WSD')),direction:deg===null?null:['북','북동','동','남동','남','남서','서','북서'][Math.round(deg/45)%8]+'풍',max:fc(today,'TMX'),min:fc(today,'TMN'),pop:fc(next,'POP'),observed:date(obs)+' '+hh(obs),forecast:date(cycle)+' '+hh(cycle)};}
+exports.kmaWeather=onRequest({region:'asia-northeast3',secrets:[key],cors:['https://zldwja0459-web.github.io'],maxInstances:2},async(req,res)=>{if(req.method!=='GET')return res.status(405).end();try{if(!cache||Date.now()-stamp>600000){if(!pending)pending=load().then(v=>{cache=v;stamp=Date.now();}).finally(()=>{pending=null;});await pending;}res.set('Cache-Control','public,max-age=300').json(cache);}catch{res.status(503).json({error:'기상청 조회 실패'});}});

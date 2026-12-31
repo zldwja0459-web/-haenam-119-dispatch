@@ -20,7 +20,7 @@ export function composeRoster(date,parent,records){
  for(const [key,field] of Object.entries(metrics)){const known=registered.map(u=>u[field]).filter(n=>typeof n==='number');totals[key]=known.length?known.reduce((a,b)=>a+b,0):null;coverage[key]=known.length;}
  // A legacy sheet's original whole-station aggregates are valid only until a unit is edited.
  const useLegacy=legacy&&records.size===0;
- return {date,teams:parent.teams||legacy?.teams||'',units,registeredCount:registered.length,summary:useLegacy?legacy.summary:totals,coverage:useLegacy?null:coverage,absence:useLegacy?legacy.absence||[]:[],duty:parent.duty||legacy?.duty||[],command:legacy?.command||[],commandTitle:legacy?.commandTitle||'',legacyContext:Boolean(legacy)};
+ return {date,teams:parent.teams||legacy?.teams||'',units,registeredCount:registered.length,summary:useLegacy?legacy.summary:totals,coverage:useLegacy?null:coverage,absence:useLegacy?legacy.absence||[]:[],duty:parent.duty||legacy?.duty||[],command:typeof parent.commandText==='string'?parent.commandText.split(/\n/).filter(x=>x.trim()).map(x=>x.split('|').map(y=>y.trim()).slice(0,4)):legacy?.command||[],commandTitle:legacy?.commandTitle||'',legacyContext:Boolean(legacy)};
 }
 export function cleanNames(text){const names=String(text||'').split(/[\n,，]+/).map(x=>x.trim()).filter(Boolean);return [...new Set(names)];}
 export function validateDraft(id,input){

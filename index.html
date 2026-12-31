@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#172b43"><meta name="apple-mobile-web-app-capable" content="yes">
-<title>해남소방서 출동부대 편성</title><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><link rel="stylesheet" href="./style.css">
+<title>해남소방서 출동부대 편성</title><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><link rel="stylesheet" href="./style.css?v=11.2">
 </head>
 <body>
-<header class="top"><div class="bar"><a href="./" class="brand"><span class="mark">119</span><span><small>해남소방서</small><strong>현장대응력 통합운영시스템</strong></span></a><span id="mode" class="status">연결 확인 중</span></div></header><div class="mission">두려움을 넘어 사명으로,<strong>위험을 넘어 생명으로</strong><small>용기 · 헌신 · 사명 · 자부심</small></div>
+<header class="top"><div class="bar"><a href="./" class="brand"><span class="mark">119</span><span><small>해남소방서</small><strong>현장대응력 통합운영시스템 <small>V11.2</small></strong></span></a><span id="mode" class="status">연결 확인 중</span></div></header><div class="mission">두려움을 넘어 사명으로,<strong>위험을 넘어 생명으로</strong><small>용기 · 헌신 · 사명 · 자부심</small></div>
 <main>
 <section id="gate" class="panel" hidden>
 <div class="eyebrow">대원 전용</div><h1>출동부대 편성표</h1><p id="gateMessage">승인된 대원 계정으로 로그인하세요.</p>
@@ -17,11 +17,11 @@
 <div id="demoNotice" class="demo" hidden>가상 체험 · 실제 이름을 입력하지 마세요. 저장 내용은 현재 창에서만 유지됩니다.</div>
 <div id="liveAlert" class="notice" role="status"></div>
 <div class="heading"><div><div class="eyebrow">출동 인력·장비 현황</div><h1 id="dateTitle">편성표</h1><div id="teams" class="meta">편성 현황</div></div><div class="heading-actions"><button id="logout" class="secondary small" hidden>로그아웃</button><button id="print" class="secondary small">인쇄</button></div></div>
-<div class="controls"><label class="date-control">편성 날짜<select id="dates"><option value="">최신 편성</option></select></label><div class="segmented" role="group" aria-label="근무 구분"><button data-shift="day" class="selected">주간</button><button data-shift="night">야간</button><button data-shift="both">전체</button></div></div>
-<div id="freshness" class="freshness" role="status"></div>
+<section id="weatherCard" class="weather-card" aria-live="polite">기상청 연동 확인 중</section><div class="controls"><label class="date-control">편성 날짜<select id="dates"><option value="">최신 편성</option></select></label><div class="segmented" role="group" aria-label="근무 구분"><button data-shift="day" class="selected">주간</button><button data-shift="night">야간</button><button data-shift="both">전체</button></div></div>
+<section id="dutyCards" class="duty-cards"></section><div id="freshness" class="freshness" role="status"></div>
 <section id="summary" class="stats"></section>
-<nav class="tabs" aria-label="편성표 메뉴"><button data-tab="units" class="active">출동부대</button><button data-tab="overview">세부현황</button><button data-tab="command">긴급구조통제단</button><button data-tab="edit" id="editTab">편성 등록</button><button data-tab="admin" id="adminTab" hidden>회원 관리</button></nav>
-<section id="unitsView"><div class="filters"><input id="search" type="search" placeholder="대원명·차량·부서 검색" aria-label="대원명·차량·부서 검색"><select id="unitFilter" aria-label="부서 선택"><option value="">전체 부서</option></select></div><div id="unitCards" class="unit-list"></div></section>
+<nav class="tabs" aria-label="편성표 메뉴"><button data-tab="units" class="active">출동부대</button><button data-tab="overview">세부현황</button><button data-tab="command">긴급구조통제단</button><button data-tab="edit" id="editTab">편성등록</button><button data-tab="admin" id="adminTab" hidden>회원관리</button></nav>
+<section id="unitsView"><section id="absenceView"></section><div class="filters"><input id="search" type="search" placeholder="대원명·차량·부서 검색" aria-label="대원명·차량·부서 검색"><select id="unitFilter" aria-label="부서 선택"><option value="">전체 부서</option></select></div><div id="unitCards" class="unit-list"></div></section>
 <section id="overviewView" hidden></section>
 <section id="commandView" hidden></section>
 <section id="editView" hidden>
@@ -65,5 +65,5 @@
 <div class="foot">해남소방서 · 출동부대 편성 조회 보조용<br>현장 출동지령 및 공식 편성표를 우선 확인하세요.</div>
 </section>
 </main>
-<script type="module" src="./app.js"></script>
+<script type="module" src="./app.js?v=11.2"></script>
 </body></html>
