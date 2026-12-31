@@ -160,5 +160,31 @@ window.addEventListener('online',()=>{if(configured&&canEdit())subscribeDate(sel
 if('serviceWorker'in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 
 let weatherBusy=false;
-async function refreshWeather(){if(weatherBusy)return;weatherBusy=true;const box=$('weatherCard');try{const endpoint='https://asia-northeast3-'+firebaseConfig.projectId+'.cloudfunctions.net/kmaWeather';if(!configured)throw Error('미설정');const res=await fetch(endpoint,{cache:'no-store',signal:AbortSignal.timeout(15000)});if(!res.ok)throw Error('조회 실패');const w=await res.json();const val=(v,u='')=>v==null?'—':String(v)+u;const head=el('div','weather-label','📍 해남읍 · 기상청');const grid=el('div','weather-grid');for(const [label,value] of [['현재 기온',val(w.temp,'°C')],['최고 / 최저',val(w.max,'°')+' / '+val(w.min,'°')],['풍향 / 풍속',val(w.direction)+' '+val(w.wind,' m/s')],['강수확률',val(w.pop,'%')]]){const c=el('div');c.append(el('small','',label),el('strong','',value));grid.append(c);}box.replaceChildren(head,grid,el('small','', '실황 '+(w.observed||'—')+' · 예보 '+(w.forecast||'—')+' · KST'));if(w.warning)box.append(el('div','weather-warning',w.warning));else box.append(el('small','','기상특보는 기상청 날씨누리에서 별도 확인'));}catch{box.replaceChildren(el('strong','','해남읍 · 기상청'),el('p','','기상청 연동 미설정 또는 조회 실패'));const link=el('a','','기상청 날씨누리 확인');link.href='https://www.weather.go.kr/';link.target='_blank';link.rel='noopener';box.append(link);}finally{weatherBusy=false;}}
+async function refreshWeather(){
+ const box=$('weatherCard');
+ if(!box||weatherBusy)return;
+ weatherBusy=true;
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),15000);
+ try{
+  const res=await fetch('https://haenam-weather.zldwja.workers.dev/',{cache:'no-store',signal:controller.signal});
+  if(!res.ok)throw Error('조회 실패');
+  const w=await res.json();
+  if(w.success!==true)throw Error('기상청 응답 오류');
+  const val=(v,u='')=>v==null||v===''?'—':String(v)+u;
+  const head=el('div','weather-label','📍 해남읍 · 기상청');
+  const grid=el('div','weather-grid');
+  for(const [label,value] of [['현재 기온',val(w.temperature,'°C')],['습도',val(w.humidity,'%')],['풍향 / 풍속',val(w.windDirection)+' '+val(w.windSpeed,' m/s')],['강수량',val(w.rainfall,' mm')]]){
+   const c=el('div');c.append(el('small','',label),el('strong','',value));grid.append(c);
+  }
+  const d=String(w.baseDate??''),t=String(w.baseTime??'').padStart(4,'0');
+  const observed=/^\d{8}$/.test(d)&&/^\d{4}$/.test(t)?`${d.slice(0,4)}.${d.slice(4,6)}.${d.slice(6,8)} ${t.slice(0,2)}:${t.slice(2)}`:'—';
+  box.replaceChildren(head,grid,el('small','','관측시각 '+observed+' · KST'));
+ }catch{
+  box.replaceChildren(el('strong','','해남읍 · 기상청'),el('p','','기상청 조회 실패 · 잠시 후 다시 시도합니다.'));
+ }finally{
+  const link=el('a','','기상청 날씨누리 확인');link.href='https://www.weather.go.kr/';link.target='_blank';link.rel='noopener noreferrer';const footer=el('div','weather-metrics');footer.append(link);box.append(footer);
+  clearTimeout(timeout);weatherBusy=false;
+ }
+}
 refreshWeather();setInterval(refreshWeather,600000);
