@@ -1,5 +1,5 @@
 // 앱 화면의 정적 파일만 저장합니다. 편성표/인증/Firestore 데이터는 저장하지 않습니다.
-const CACHE='dispatch-shell-v11-3-weather-20270101';
+const CACHE='dispatch-shell-v11-4-work-roster-20270101';
 const SHELL=['./','./index.html','./style.css?v=11.2','./station-header.jpg','./app.js?v=11.2','./xlsx.js','./absence-xlsx.js?v=11.2','./roster-model.js?v=11.2','./firebase-config.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL.map(p=>new Request(p,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('dispatch-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
